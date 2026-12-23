@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 택배사 공식 조회 페이지(WebView) · 스마트택배 API -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 택배 문자가 오면 자동으로 등록 (SmsReceiver) -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- 최근 30일 택배 문자 일괄 스캔 -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- 새 택배 자동 등록 알림 (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <application
+        android:name=".ParcelBoxApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_parcelbox"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_parcelbox"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.ParcelBox">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ParcelBox"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 택배 문자(SMS) 수신 → 자동 등록 -->
+        <receiver
+            android:name=".sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 선택 연동: 카카오톡 알림톡 등 택배 알림 자동 인식 (사용자가 '알림 접근'을 켰을 때만 동작) -->
+        <service
+            android:name=".sms.ParcelNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
